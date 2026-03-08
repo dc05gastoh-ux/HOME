@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard JAMBU</title>
+    <!-- Font Awesome untuk ikon yang menarik -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        /* Efek background bokeh */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) 0%, transparent 30%),
+                        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.1) 0%, transparent 35%),
+                        radial-gradient(circle at 40% 80%, rgba(255,215,0,0.1) 0%, transparent 40%);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header dengan efek glassmorphism */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 40px;
+            text-align: center;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .header h1 i {
+            color: #ffd700;
+            margin-right: 15px;
+            animation: spin 4s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Statistik cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInUp 0.8s ease backwards;
+            cursor: default;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #ffd700;
+        }
+
+        .stat-card i {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+
+        .stat-card .stat-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-card .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+
+        /* Grid utama untuk website cards */
+        .website-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 35px;
+            margin-bottom: 60px;
+        }
+
+        .website-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: fadeInRight 0.8s ease backwards;
+        }
+
+        .website-card:first-child { animation-delay: 0.2s; }
+        .website-card:last-child { animation-delay: 0.4s; }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .website-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 40px 70px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Header card dengan tema berbeda */
+        .card-header {
+            padding: 30px 25px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header.yos {
+            background: linear-gradient(135deg, #1e3c72, #2a5298, #3498db);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        .card-header.gobos {
+            background: linear-gradient(135deg, #0f4c3a, #1e7b5e, #27ae60);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card-header i.background-icon {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            font-size: 8em;
+            opacity: 0.15;
+            color: white;
+            transform: rotate(10deg);
+        }
+
+        .card-header h2 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card-header .location {
+            font-size: 1.1em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header .location i {
+            font-size: 1em;
+            opacity: 1;
+            color: #ffd700;
+        }
+
+        /* Body card */
+        .card-body {
+            padding: 30px;
+        }
+
+        .info-section {
+            background: #f8faff;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #d0d7e8;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-row i {
+            width: 30px;
+            color: #2a5298;
+            font-size: 1.2em;
+        }
+
+        .info-row .label {
+            font-weight: 600;
+            color: #4a5568;
+            width: 120px;
+            font-size: 0.95em;
+        }
+
+        .info-row .value {
+            color: #1e3c72;
+            font-weight: 500;
+            background: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Preview nota */
+        .preview-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-title i {
+            color: #ffd700;
+        }
+
+        .receipt-preview {
+            background: #1e3c72;
+            border-radius: 15px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            color: #ecf0f1;
+            border: 1px solid #3498db;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        .receipt-preview.yos {
+            background: linear-gradient(145deg, #1e3c72, #152b4a);
+        }
+
+        .receipt-preview.gobos {
+            background: linear-gradient(145deg, #0f4c3a, #0a3629);
+        }
+
+        .receipt-header {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ffd700;
+            color: #ffd700;
+        }
+
+        .receipt-content p {
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .receipt-footer {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #ffd700;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #16a085, #0f4c3a);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #0f4c3a, #16a085);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        /* Features section */
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease backwards;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.3s; }
+        .feature-card:nth-child(2) { animation-delay: 0.5s; }
+        .feature-card:nth-child(3) { animation-delay: 0.7s; }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #ffd700;
+        }
+
+        .feature-card i {
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255,215,0,0.5);
+        }
+
+        .feature-card h3 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 70px;
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.95em;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .website-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .info-row {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            .info-row .label {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header dengan efek menarik -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-gas-pump"></i>
+                Dashboard Nota SPBU JAMBU
+            </h1>
+            <p>
+                <i class="fas fa-map-pin"></i> 
+                Pusat Pengelolaan Terpadu untuk Nota SPBU Yos Sudarso & G. Obos
+            </p>
+            <div style="margin-top: 20px;">
+                <span style="background: rgba(255,215,0,0.2); padding: 8px 20px; border-radius: 30px; font-size: 0.9em;">
+                    <i class="fas fa-clock"></i> Terakhir diperbarui: <?php echo date('d M Y H:i'); ?>
+                </span>
+            </div>
+        </div>
+
+        <!-- Statistik cepat -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <i class="fas fa-receipt"></i>
+                <div class="stat-value">1,234</div>
+                <div class="stat-label">Total Nota Hari Ini</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-gas-pump"></i>
+                <div class="stat-value">2</div>
+                <div class="stat-label">SPBU Aktif</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-file-pdf"></i>
+                <div class="stat-value">89</div>
+                <div class="stat-label">PDF Tergenerate</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-image"></i>
+                <div class="stat-value">156</div>
+                <div class="stat-label">JPG Tergenerate</div>
+            </div>
+        </div>
+
+        <!-- Grid utama untuk kedua website -->
+        <div class="website-grid">
+            <!-- Card untuk Yos Sudarso -->
+            <div class="website-card">
+                <div class="card-header yos">
+                    <i class="fas fa-gas-pump background-icon"></i>
+                    <h2><i class="fas fa-map-marker-alt"></i> Yos Sudarso</h2>
+                    <div class="location">
+                        <i class="fas fa-road"></i> Jl. Yos Sudarso, Palangkaraya
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="info-section">
+                        <div class="info-row">
+                            <i class="fas fa-hashtag"></i>
+                            <span class="label">Receipt No</span>
+                            <span class="value">INV-001/24</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-oil-can"></i>
+                            <span class="label">Grade</span>
+                            <span class="value">Pertalite</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-tint"></i>
+                            <span class="label">Volume</span>
+                            <span class="value">25.5 L</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-truck"></i>
+                            <span class="label">Vehicle No</span>
+                            <span class="value">KH 1234 AB</span>
+                        </div>
+                    </div>
+
+                    <!-- Preview Nota Yos Sudarso -->
+                    <div class="preview-title">
+                        <i class="fas fa-eye"></i> Preview Nota
+                    </div>
+                    <div class="receipt-preview yos">
+                        <div class="receipt-header">
+                            KALTENG
+                        </div>
+                        <div class="receipt-content">
+                            <p><span>Receipt No:</span> <span>#2401-001</span></p>
+                            <p><span>Pump No:</span> <span>03</span></p>
+                            <p><span>Grade:</span> <span>Pertamax</span></p>
+                            <p><span>Volume(L):</span> <span>20.0</span></p>
+                            <p><span>Unit Price:</span> <span>Rp 12.500</span></p>
+                            <p><span>Amount:</span> <span>Rp 250.000</span></p>
+                            <p><span>Vehicle No:</span> <span>KH 5678 CD</span></p>
+                        </div>
+                        <div class="receipt-footer">
+                            TERIMAKASIH DAN
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <a href="https://dc05gastoh-ux.github.io/yosspbu/" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt"></i> Buka Website
+                        </a>
+                        <a href="https://dc05gastoh-ux.github.io/yosspbu/" target="_blank" class="btn btn-secondary">
+                            <i class="fas fa-print"></i> Generate Nota
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card untuk G. Obos -->
+            <div class="website-card">
+                <div class="card-header gobos">
+                    <i class="fas fa-gas-pump background-icon"></i>
+                    <h2><i class="fas fa-map-marker-alt"></i> G. Obos</h2>
+                    <div class="location">
+                        <i class="fas fa-road"></i> Jl. G. Obos, Palangkaraya
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="info-section">
+                        <div class="info-row">
+                            <i class="fas fa-hashtag"></i>
+                            <span class="label">Receipt No</span>
+                            <span class="value">INV-002/24</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-oil-can"></i>
+                            <span class="label">Grade</span>
+                            <span class="value">Pertalite</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-tint"></i>
+                            <span class="label">Volume</span>
+                            <span class="value">30.0 L</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-tag"></i>
+                            <span class="label">Harga/Liter</span>
+                            <span class="value">Rp 10.000</span>
+                        </div>
+                    </div>
+
+                    <!-- Preview Nota G. Obos -->
+                    <div class="preview-title">
+                        <i class="fas fa-eye"></i> Preview Nota
+                    </div>
+                    <div class="receipt-preview gobos">
+                        <div class="receipt-header">
+                            PALANGKARAYA - KALTENG
+                        </div>
+                        <div class="receipt-content">
+                            <p><span>Receipt No:</span> <span>#2402-045</span></p>
+                            <p><span>Pump No:</span> <span>05</span></p>
+                            <p><span>Grade:</span> <span>Pertalite</span></p>
+                            <p><span>Volume(L):</span> <span>30.0</span></p>
+                            <p><span>Unit Price:</span> <span>Rp 10.000</span></p>
+                            <p><span>Amount:</span> <span>Rp 300.000</span></p>
+                        </div>
+                        <div class="receipt-footer">
+                            TERIMA KASIH SELAMAT JALAN<br>
+                            SEMOGA SAMPAI TUJUAN
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons dengan lebih banyak opsi -->
+                    <div class="action-buttons">
+                        <a href="http://dc05gastoh-ux.github.io/spbu_gobos/" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt"></i> Buka Website
+                        </a>
+                        <a href="http://dc05gastoh-ux.github.io/spbu_gobos/" target="_blank" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Export PDF/JPG
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fitur-fitur tambahan -->
+        <div class="features-section">
+            <div class="feature-card">
+                <i class="fas fa-bolt"></i>
+                <h3>Akses Cepat</h3>
+                <p>Buka kedua website generator nota dengan satu klik. Tombol aksi tersedia untuk masing-masing SPBU.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Monitoring Real-time</h3>
+                <p>Pantau jumlah nota yang telah digenerate dari kedua lokasi secara langsung.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-paint-brush"></i>
+                <h3>Preview Nota</h3>
+                <p>Lihat pratinjau format nota dari masing-masing SPBU sebelum mencetak.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                <i class="fas fa-copyright"></i> 2024 Dashboard | 
+                <i class="fas fa-code-branch"></i> Versi 2.0 | 
+                <i class="fas fa-shield-alt"></i> HANYA UNTUK PRIBADI
+            </p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <i class="fas fa-clock"></i> Update terakhir: Menampilkan data nota
+            </p>
+        </div>
+    </div>
+
+    <!-- JavaScript untuk interaktivitas sederhana -->
+    <script>
+        // Animasi smooth scroll untuk internal links (jika ada)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Efek hover pada stat cards (opsional)
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Menambahkan efek loading yang halus
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '1';
+        });
+    </script>
+</body>
+</html>
